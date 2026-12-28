@@ -11,7 +11,7 @@ Hair, clothes, accessories, sword and their textures are new.
 Walk animation: moved over from 2B_Rip_v1_6_R.blend (clip 2b_sexy_walk_1_edit1, NieR:Automata), supplied by Iz. Check rights before publishing or selling.
 
 
-Serie
+Sasha
 
 Built from edited geometry in the supplied reference models:
 - Base body, face, eyes: "Nicole Demara cunning cutie" by ansaldotoys2, https://sketchfab.com/3d-models/nicole-demara-cunning-cutie-dcf4a97db092474f8be85a4ab060c812
@@ -21,7 +21,7 @@ Feet, hair, clothes and their textures are new, after the supplied illustration 
 Walk animation: moved over from 2B_Rip_v1_6_R.blend (clip 2b_sexy_walk_1_edit1, NieR:Automata), supplied by Iz. Check rights before publishing or selling.
 
 
-Blue
+Serie
 
 Built from edited geometry in the supplied reference models:
 - Body, face, eyes: "Nicole Demara cunning cutie" by ansaldotoys2, https://sketchfab.com/3d-models/nicole-demara-cunning-cutie-dcf4a97db092474f8be85a4ab060c812
