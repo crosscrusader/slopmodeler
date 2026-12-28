@@ -1,6 +1,6 @@
 # slopmodeler
 
-A 3D viewer for two characters, Mocha and Serie. It is a static site: plain HTML, CSS and JavaScript, with no build step.
+A 3D viewer for three characters: Mocha, Serie (orange hair) and Blue (blue hair). It is a static site: plain HTML, CSS and JavaScript, with no build step.
 
 ## Publish on GitHub Pages
 
@@ -26,7 +26,7 @@ Then open http://localhost:8000. The Live Server extension for VS Code also work
 - `css/style.css`: the look of the page
 - `js/ui.js`: buttons, the editing and mark up panels, and loading the model
 - `js/viewer.js`: the 3D engine (three.js r170, bundled and minified), shading, and live hair and cloth physics
-- `models/mocha.glb`, `models/serie.glb`: the characters and their animations. Serie downloads the first time it is picked. The physics settings for both are in `js/viewer.js`.
+- `models/mocha.glb`, `models/serie.glb`, `models/blue.glb`: the characters, each with a full base body under the clothes, and their animations. Serie and Blue download the first time they are picked. The physics settings for all three are in `js/viewer.js`.
 - `models/hair.json`: the extra front and back hair types. It downloads the first time one is picked.
 - `.nojekyll`: tells GitHub Pages to serve the files as they are
 
@@ -39,7 +39,7 @@ Then open http://localhost:8000. The Live Server extension for VS Code also work
 
 These choices are remembered in the visitor's own browser. They do not change the model files, so other visitors do not see them.
 
-In Mark up mode, Save downloads the marks as `mocha-marks.json` or `serie-marks.json`.
+In Mark up mode, Save downloads the marks as `mocha-marks.json`, `serie-marks.json` or `blue-marks.json`.
 
 After changing a file in `css/` or `js/`, raise the `?v=` number on its link in `index.html`, so browsers fetch the new file. For a model, raise the number in `MODELS` in `js/ui.js` too.
 

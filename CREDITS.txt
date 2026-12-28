@@ -14,6 +14,16 @@ Walk animation: moved over from 2B_Rip_v1_6_R.blend (clip 2b_sexy_walk_1_edit1, 
 Serie
 
 Built from edited geometry in the supplied reference models:
+- Base body, face, eyes: "Nicole Demara cunning cutie" by ansaldotoys2, https://sketchfab.com/3d-models/nicole-demara-cunning-cutie-dcf4a97db092474f8be85a4ab060c812
+- Hands, wrists: "Ellen Joe OnCampus" by ansaldotoys2, https://sketchfab.com/3d-models/ellen-joe-oncampus-4f03afaf453b44d6a69522c2ff918fcc
+Both files are labelled CC-BY-4.0 by the uploader. The characters come from Zenless Zone Zero (HoYoverse).
+Feet, hair, clothes and their textures are new, after the supplied illustration by CeramicNoise.
+Walk animation: moved over from 2B_Rip_v1_6_R.blend (clip 2b_sexy_walk_1_edit1, NieR:Automata), supplied by Iz. Check rights before publishing or selling.
+
+
+Blue
+
+Built from edited geometry in the supplied reference models:
 - Body, face, eyes: "Nicole Demara cunning cutie" by ansaldotoys2, https://sketchfab.com/3d-models/nicole-demara-cunning-cutie-dcf4a97db092474f8be85a4ab060c812
 - Forearms, hands: "Ellen Joe OnCampus" by ansaldotoys2, https://sketchfab.com/3d-models/ellen-joe-oncampus-4f03afaf453b44d6a69522c2ff918fcc
 Both files are labelled CC-BY-4.0 by the uploader. The characters come from Zenless Zone Zero (HoYoverse).
