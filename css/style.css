@@ -8,3 +8,9 @@ button{font:inherit;font-size:15px;color:inherit;background:none;border:0;height
 button:focus-visible{outline:3px solid var(--ink);outline-offset:-4px}
 
 #who p+p{padding-top:8px}
+/* style, objects and sculpt panels */
+#modes{position:absolute;right:16px;top:12px;background:#000a}#mark{position:static;border:0;border-radius:0;background:none}body.edit #modes,body.style #modes,body.objects #modes,body.sculpt #modes{display:none}
+.panel{display:none;flex-direction:column;gap:8px;padding:10px 16px 14px;max-width:760px;width:100%;margin:auto;max-height:52vh;overflow:auto}body.style nav,body.objects nav,body.sculpt nav{display:none}body.style #styles,body.objects #objs,body.sculpt #sculpting{display:flex}
+body.sculpt #cast,body.sculpt #who,body.style #cast,body.objects #cast{display:none}#choose,#brush{display:flex;flex-direction:column;gap:8px}.set.wrap{flex-wrap:wrap;border:0;gap:6px;overflow:visible;justify-content:center}.set.wrap button{border:1.5px solid var(--line);border-radius:10px}.set.wrap button[aria-pressed=true]{border-color:var(--on)}
+.opt{justify-content:flex-start}.opt>span{flex:0 0 84px;font-size:14px;color:#c9c7d1}.opt .set.wrap{justify-content:flex-start}.solid{background:var(--on);color:var(--onink);border-radius:10px;font-weight:700}.say{flex:1;margin:0;min-height:1.3em;font-size:14px;color:#c9c7d1}.grow{flex:1;max-width:300px;font-size:15px}.grow input{flex:1;height:44px;accent-color:var(--on)}#stools{flex:1;max-width:480px}#stools button{flex:1;padding:0 4px}
+@media(max-width:480px){.panel{max-height:60vh;padding:10px 12px 12px}#styles{gap:6px}#styles button{padding:0 9px;font-size:14px}.opt>span{flex-basis:46px}.opt{align-items:flex-start}.opt>span{padding-top:12px}}

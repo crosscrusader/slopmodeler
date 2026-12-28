@@ -24,10 +24,19 @@ Then open http://localhost:8000. The Live Server extension for VS Code also work
 
 - `index.html`: the page and its controls
 - `css/style.css`: the look of the page
-- `js/ui.js`: buttons, mark up mode, and loading the model
+- `js/ui.js`: buttons, style, objects, sculpt and mark up panels, and loading the model
 - `js/viewer.js`: the 3D engine (three.js r170, bundled and minified), shading, and live hair and cloth physics
 - `models/mocha.glb`, `models/serie.glb`: the characters and their animations. Serie downloads the first time it is picked. The physics settings for both are in `js/viewer.js`.
+- `models/hair.json`: the extra front and back hair types. It downloads the first time one is picked.
 - `.nojekyll`: tells GitHub Pages to serve the files as they are
+
+## Style, Objects and Sculpt
+
+- **Style** changes the front hair, back hair, eye shape and iris.
+- **Objects** shows or hides each part of the character.
+- **Sculpt** asks for an object first, then has Grab, Push, Pull and Smooth brushes, with Mirror, Undo, Redo and Reset. Save OBJ downloads the sculpted object for Blender.
+
+Styles and sculpting are remembered in the visitor's own browser. They do not change the model files, so other visitors do not see them.
 
 In Mark up mode, Save downloads the marks as `mocha-marks.json` or `serie-marks.json`.
 
