@@ -5,7 +5,7 @@ $('moves').onclick=e=>{const b=e.target.closest('button');if(b){const was=$('mov
 $('spin').onclick=e=>{const on=e.currentTarget.getAttribute('aria-pressed')!=='true';e.currentTarget.setAttribute('aria-pressed',on);her.turn(on)};
 $('cel').onclick=e=>{const on=e.currentTarget.getAttribute('aria-pressed')!=='true';e.currentTarget.setAttribute('aria-pressed',on);her.cel(on)};
 const chest=()=>{const v=+$('chest').value;$('chestout').textContent=v?v+'%':'Off';her.chest(v/100)};$('chest').oninput=chest;
-let KEY='mocha-marks',who='Mocha';const TIPS={turn:'Drag to turn the model. Two fingers move and zoom.',draw:'Draw on the model. Two fingers move the view.',grab:'Drag a spot to pull it where it should be.',puff:'Rub to swell the surface outward.',press:'Rub to push the surface inward.'};
+const slug=n=>n.toLowerCase().replace(/ /g,'-');let KEY='mocha-marks',who='Mocha';const TIPS={turn:'Drag to turn the model. Two fingers move and zoom.',draw:'Draw on the model. Two fingers move the view.',grab:'Drag a spot to pull it where it should be.',puff:'Rub to swell the surface outward.',press:'Rub to push the surface inward.'};
 let tool='draw',old=null;const say=t=>{$('say').textContent=t},M=()=>her.mark,store=f=>{try{return f(localStorage)}catch{return null}};
 const use=t=>{tool=t;pick($('tools'),$('tools').querySelector(`[data-t=${t}]`));M().tool(t);$('pens').hidden=t!=='draw';say(TIPS[t])};
 const fresh=()=>{const e=M().empty();$('undo').disabled=$('clear').disabled=e;$('send').disabled=e&&!$('note2').value.trim();store(s=>e&&!$('note2').value?s.removeItem(KEY):s.setItem(KEY,JSON.stringify({note:$('note2').value,marks:M().read()})))};
@@ -24,18 +24,18 @@ $('send').onclick=()=>save({at:new Date().toISOString(),note:$('note2').value.tr
 // Marks made on an earlier shape of the model cannot be shown on this one, but they can still be saved.
 $('sendold').onclick=()=>save({at:new Date().toISOString(),earlier:true,note:old.note||'',...old.marks},()=>{old=null;store(s=>s.removeItem(KEY+'-old'));$('oldies').hidden=true});
 // Each model downloads the first time it is shown. Addresses are relative, so the site also works from a repository subfolder on GitHub Pages.
-const MODELS={Mocha:'models/mocha.glb?v=5',Sasha:'models/sasha.glb?v=2',Serie:'models/serie.glb?v=6',Lotus:'models/lotus.glb?v=1'},got={};
+const MODELS={Mocha:'models/mocha.glb?v=5',Sasha:'models/sasha.glb?v=2',Serie:'models/serie.glb?v=6','War Queen':'models/lotus.glb?v=1'},got={};
 const load=async n=>{try{const r=await fetch(MODELS[n]);if(!r.ok)throw new Error(MODELS[n]+': '+r.status);return await r.arrayBuffer()}catch(e){e.missing=true;throw e}};
 const notes={},wait=()=>new Promise(r=>setTimeout(r,40));
 const change=async n=>{if(n===who)return;const bs=[...$('cast').children];bs.forEach(b=>b.disabled=true);$('mark').disabled=$('sculpt').disabled=true;$('note').textContent='Loading the model…';$('note').hidden=false;await wait();
  let move=$('moves').querySelector('[aria-pressed=true]').dataset.m;if(move==='Sword'||move==='Stroll')move={Mocha:'Sword',Serie:'Stroll'}[n]||'Walk';
- try{const data=got[n]?null:await load(n);await her.show(n,()=>data,move);got[n]=true;notes[who]=$('note2').value;const was=who;who=n;KEY=n.toLowerCase()+'-marks';old=null;$('note2').value=notes[n]||'';document.querySelector('h1').textContent=n;pick($('cast'),bs.find(b=>b.dataset.n===n));document.querySelectorAll('[data-for]').forEach(b=>{b.hidden=b.dataset.for!==n});$('style').hidden=n==='Lotus';pick($('moves'),$('moves').querySelector(`[data-m=${move}]`));if(move==='Sword'||move==='Stroll'||n==='Lotus'||was==='Lotus')her.view($('views').querySelector('[aria-pressed=true]').dataset.v);$('note').hidden=true;back();await recall()}
+ try{const data=got[n]?null:await load(n);await her.show(n,()=>data,move);got[n]=true;notes[who]=$('note2').value;const was=who;who=n;KEY=slug(n)+'-marks';old=null;$('note2').value=notes[n]||'';document.querySelector('h1').textContent=n;pick($('cast'),bs.find(b=>b.dataset.n===n));document.querySelectorAll('[data-for]').forEach(b=>{b.hidden=b.dataset.for!==n});$('style').hidden=n==='War Queen';pick($('moves'),$('moves').querySelector(`[data-m=${move}]`));if(move==='Sword'||move==='Stroll'||n==='War Queen'||was==='War Queen')her.view($('views').querySelector('[aria-pressed=true]').dataset.v);$('note').hidden=true;back();await recall()}
  catch(e){console.error(e);$('note').textContent=e.missing?'That model did not download. Check your connection and try again.':'That model could not be loaded.';$('mark').disabled=$('sculpt').disabled=false}
  bs.forEach(b=>b.disabled=false)};
 $('cast').onclick=e=>{const b=e.target.closest('button');if(b)change(b.dataset.n)};
 const back=()=>{M().listen(fresh);$('mark').disabled=$('sculpt').disabled=false;const d=store(s=>JSON.parse(s.getItem(KEY)||'null'));if(d){$('note2').value=d.note||'';if(!M().write(d.marks)){old=d;store(s=>{s.setItem(KEY+'-old',JSON.stringify(d));s.removeItem(KEY)})}}if(!old)old=store(s=>JSON.parse(s.getItem(KEY+'-old')||'null'));$('oldies').hidden=!old};
 // Style, Objects and Sculpt menus. `who`, `KEY`, `say`-style helpers and `pick` come from the page script above.
-const ST=()=>her.studio,SC=()=>her.studio.sculpt,SKEY=()=>who.toLowerCase()+'-studio';
+const ST=()=>her.studio,SC=()=>her.studio.sculpt,SKEY=()=>slug(who)+'-studio';
 const KINDS=['front','back','face','brow','eye','iris','mouth'];
 let hairFile=null;const needHair=()=>hairFile=hairFile||fetch('models/hair.json?v=4').then(r=>{if(!r.ok)throw new Error('hair.json: '+r.status);return r.json()}).then(d=>ST().data(d)).catch(e=>{hairFile=null;throw e});
 const remember=()=>store(s=>{const d=ST().read(),plain=KINDS.every(k=>d[k]==='Original')&&!d.color&&!Object.keys(d.sculpt).length;plain?s.removeItem(SKEY()):s.setItem(SKEY(),JSON.stringify(d))});
@@ -56,7 +56,7 @@ $('objlist').onclick=e=>{const b=e.target.closest('button');if(b){ST().object(b.
 $('objall').onclick=()=>{const L=ST().objects(),on=!L.every(o=>o.on);L.forEach(o=>ST().object(o.name,on));drawObjects()};
 // ---- downloads
 const give=(blob,name)=>{const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000)};
-const character=async(b,tell)=>{const was=b.textContent;b.disabled=true;b.textContent='Preparing…';try{const name=who.toLowerCase()+'.glb';give(await ST().glb(await load(who)),name);tell&&tell('Saved '+name+' in your downloads.');b.textContent='Saved'}catch(e){console.error(e);b.textContent='Did not work';tell&&tell('The file could not be made. Check your connection and try again.')}setTimeout(()=>{b.textContent=was;b.disabled=false},1800)};
+const character=async(b,tell)=>{const was=b.textContent;b.disabled=true;b.textContent='Preparing…';try{const name=slug(who)+'.glb';give(await ST().glb(await load(who)),name);tell&&tell('Saved '+name+' in your downloads.');b.textContent='Saved'}catch(e){console.error(e);b.textContent='Did not work';tell&&tell('The file could not be made. Check your connection and try again.')}setTimeout(()=>{b.textContent=was;b.disabled=false},1800)};
 $('export').onclick=e=>character(e.currentTarget);
 // ---- sculpt
 const fine=matchMedia('(pointer:fine)').matches,CAM=fine?' Hold Ctrl and drag to turn the camera.':'',HOW={turn:fine?'Drag to turn the model. Shift and drag moves the view.':'Drag to turn the model. Two fingers move and zoom.',grab:'Drag a spot to move it.'+CAM,push:'Rub to push the surface in.'+CAM,pull:'Rub to pull the surface out.'+CAM,smooth:'Rub to even out bumps.'+CAM},tell=t=>{$('saysculpt').textContent=t};
@@ -73,7 +73,7 @@ $('ssize').oninput=e=>{SC().size=e.target.value/100};$('spower').oninput=e=>{SC(
 for(const x of['X','Y'])$('mirror'+x.toLowerCase()).onclick=e=>{const on=!SC()['mirror'+x];SC()['mirror'+x]=on;e.currentTarget.setAttribute('aria-pressed',on);tell(on?(x==='X'?'Mirror X copies each stroke to the other side, left and right.':'Mirror Y copies each stroke above and below the middle of the object.'):HOW[SC().tool])};
 $('solo').onclick=e=>{const on=!SC().solo;SC().solo=on;e.currentTarget.setAttribute('aria-pressed',on);ST().refresh()};
 $('sundo').onclick=()=>SC().undo();$('sredo').onclick=()=>SC().redo();$('sreset').onclick=()=>{SC().reset();tell('Back to the original shape. Undo brings your sculpting back.')};
-$('sobjfile').onclick=()=>{const n=(who+'-'+SC().obj).toLowerCase()+'.obj';give(new Blob([ST().obj()],{type:'text/plain'}),n);tell('Saved '+n+' in your downloads. Blender can import it.')};$('sglb').onclick=e=>character(e.currentTarget,tell);
+$('sobjfile').onclick=()=>{const n=slug(who+'-'+SC().obj)+'.obj';give(new Blob([ST().obj()],{type:'text/plain'}),n);tell('Saved '+n+' in your downloads. Blender can import it.')};$('sglb').onclick=e=>character(e.currentTarget,tell);
 $('sdone').onclick=()=>{SC().close();panel(null);remember()};
 addEventListener('keydown',e=>{if(!document.body.classList.contains('sculpt')||$('brush').hidden||!(e.ctrlKey||e.metaKey)||e.key.toLowerCase()!=='z')return;e.preventDefault();e.shiftKey?SC().redo():SC().undo()});
 // what was chosen and sculpted on the last visit. On 2026-12-28 the orange-haired character went from Serie to Sasha and the blue-haired one from Blue to Serie, so earlier edits move along.
