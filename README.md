@@ -24,19 +24,20 @@ Then open http://localhost:8000. The Live Server extension for VS Code also work
 
 - `index.html`: the page and its controls
 - `css/style.css`: the look of the page
-- `js/ui.js`: buttons, style, objects, sculpt and mark up panels, and loading the model
+- `js/ui.js`: buttons, the editing and mark up panels, and loading the model
 - `js/viewer.js`: the 3D engine (three.js r170, bundled and minified), shading, and live hair and cloth physics
 - `models/mocha.glb`, `models/serie.glb`: the characters and their animations. Serie downloads the first time it is picked. The physics settings for both are in `js/viewer.js`.
 - `models/hair.json`: the extra front and back hair types. It downloads the first time one is picked.
 - `.nojekyll`: tells GitHub Pages to serve the files as they are
 
-## Style, Objects and Sculpt
+## Editing
 
-- **Style** changes the front hair, back hair, eye shape and iris.
-- **Objects** shows or hides each part of the character.
-- **Sculpt** asks for an object first, then has Grab, Push, Pull and Smooth brushes, with Mirror, Undo, Redo and Reset. Save OBJ downloads the sculpted object for Blender.
+- **Face & hair** steps through front hair, back hair, face shape, brows, eye shape, iris and mouth, and sets the eye color.
+- **Objects**, the tab on the right, lists every part of the character. The eye icon shows or hides it.
+- **Sculpt** asks for an object first and puts the character in a T-pose. It has Grab, Push, Pull and Smooth brushes, Mirror X (left and right) and Mirror Y (above and below the middle of the object), Undo, Redo and Reset. Hold Ctrl and drag to turn the camera.
+- **Download** saves the character as a .glb file with its bones, animations, sculpting, face, hair and eye color. Hidden objects are left out. New hair types follow the head only, because their live physics is not in the file. In Sculpt, one object can also be saved as .obj, in the arms-down pose the model was built in.
 
-Styles and sculpting are remembered in the visitor's own browser. They do not change the model files, so other visitors do not see them.
+These choices are remembered in the visitor's own browser. They do not change the model files, so other visitors do not see them.
 
 In Mark up mode, Save downloads the marks as `mocha-marks.json` or `serie-marks.json`.
 

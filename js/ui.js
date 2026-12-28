@@ -36,41 +36,48 @@ $('cast').onclick=e=>{const b=e.target.closest('button');if(b)change(b.dataset.n
 const back=()=>{M().listen(fresh);$('mark').disabled=$('sculpt').disabled=false;const d=store(s=>JSON.parse(s.getItem(KEY)||'null'));if(d){$('note2').value=d.note||'';if(!M().write(d.marks)){old=d;store(s=>{s.setItem(KEY+'-old',JSON.stringify(d));s.removeItem(KEY)})}}if(!old)old=store(s=>JSON.parse(s.getItem(KEY+'-old')||'null'));$('oldies').hidden=!old};
 // Style, Objects and Sculpt menus. `who`, `KEY`, `say`-style helpers and `pick` come from the page script above.
 const ST=()=>her.studio,SC=()=>her.studio.sculpt,SKEY=()=>who.toLowerCase()+'-studio';
-const LABEL={eye:'Eye shape',iris:'Iris',front:'Front hair',back:'Back hair'};
+const KINDS=['front','back','face','brow','eye','iris','mouth'];
 let hairFile=null;const needHair=()=>hairFile=hairFile||fetch('models/hair.json?v=1').then(r=>{if(!r.ok)throw new Error('hair.json: '+r.status);return r.json()}).then(d=>ST().data(d)).catch(e=>{hairFile=null;throw e});
-const remember=()=>store(s=>{const d=ST().read(),plain=Object.keys(LABEL).every(k=>d[k]==='Original')&&!Object.keys(d.sculpt).length;plain?s.removeItem(SKEY()):s.setItem(SKEY(),JSON.stringify(d))});
-const panel=n=>{document.body.classList.remove('style','objects','sculpt');if(n)document.body.classList.add(n)};
-// ---- style
-const drawStyle=()=>{const T=ST().types(),now=ST().now;for(const k in LABEL){const box=$('t-'+k);box.replaceChildren(...T[k].map(v=>{const b=document.createElement('button');b.textContent=v;b.dataset.v=v;b.setAttribute('aria-pressed',v===now[k]);return b}))}};
-$('style').onclick=()=>{panel('style');drawStyle();$('saystyle').textContent=''};
-$('styles').onclick=async e=>{const b=e.target.closest('button[data-v]');if(!b)return;const k=b.parentElement.id.slice(2);if((k==='front'||k==='back')&&!ST().ready){$('saystyle').textContent='Loading hair…';try{await needHair()}catch(x){console.error(x);$('saystyle').textContent='The hair did not download. Check your connection and try again.';return}$('saystyle').textContent=''}
- ST().set(k,b.dataset.v);drawStyle();remember()};
-// ---- objects
-const drawObjects=()=>{const L=ST().objects();$('objlist').replaceChildren(...L.map(o=>{const b=document.createElement('button');b.textContent=o.name;b.dataset.o=o.name;b.setAttribute('aria-pressed',o.on);return b}));$('objall').textContent=L.every(o=>o.on)?'Hide all':'Show all'};
-$('objects').onclick=()=>{panel('objects');drawObjects()};
-$('objlist').onclick=e=>{const b=e.target.closest('button');if(b){ST().object(b.dataset.o,b.getAttribute('aria-pressed')!=='true');drawObjects()}};
-$('objall').onclick=()=>{const L=ST().objects(),on=!L.every(o=>o.on);L.forEach(o=>ST().object(o.name,on));drawObjects()};
+const remember=()=>store(s=>{const d=ST().read(),plain=KINDS.every(k=>d[k]==='Original')&&!d.color&&!Object.keys(d.sculpt).length;plain?s.removeItem(SKEY()):s.setItem(SKEY(),JSON.stringify(d))});
+const panel=n=>{document.body.classList.remove('style','sculpt');if(n)document.body.classList.add(n)};
+// ---- face and hair: step through the types
+const drawStyle=()=>{const now=ST().now;for(const k of KINDS)$('t-'+k).textContent=now[k];let any=!!now.color;$('colors').querySelectorAll('button').forEach(b=>{const on=b.dataset.c===(now.color||'');if(on)any=false;b.setAttribute('aria-pressed',on)});$('anycolor').parentElement.classList.toggle('on',any);$('anycolor').value=now.color||ST().tint()};
+$('style').onclick=()=>{panel('style');drawStyle();$('saystyle').textContent='';$('spin').getAttribute('aria-pressed')==='true'&&$('spin').click();requestAnimationFrame(()=>requestAnimationFrame(()=>ST().face()))};
+const choose=async(k,v)=>{if((k==='front'||k==='back')&&!ST().ready){$('saystyle').textContent='Loading hair…';try{await needHair()}catch(x){console.error(x);$('saystyle').textContent='The hair did not download. Check your connection and try again.';return}$('saystyle').textContent=''}ST().set(k,v);drawStyle();remember()};
+let busy=false;$('steps').onclick=async e=>{const b=e.target.closest('button');if(!b||busy)return;busy=true;try{const k=b.dataset.k,T=ST().types()[k];await choose(k,T[(T.indexOf(ST().now[k])+ +b.dataset.d+T.length)%T.length])}finally{busy=false}};
+$('colors').onclick=e=>{const b=e.target.closest('button');if(b)choose('color',b.dataset.c||null)};
+let tinting=0;$('anycolor').oninput=e=>{const v=e.target.value;cancelAnimationFrame(tinting);tinting=requestAnimationFrame(()=>choose('color',v))};
+$('plainall').onclick=()=>{for(const k of KINDS)if(ST().now[k]!=='Original')ST().set(k,'Original');ST().set('color',null);drawStyle();remember()};
 document.querySelectorAll('.close').forEach(b=>b.onclick=()=>panel(null));
+// ---- objects drawer
+const EYE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',drawObjects=()=>{const L=ST().objects(),at=document.activeElement&&document.activeElement.dataset.o;$('objlist').replaceChildren(...L.map(o=>{const li=document.createElement('li'),n=document.createElement('span'),b=document.createElement('button');n.textContent=o.name;li.className=o.on?'':'off';b.dataset.o=o.name;b.innerHTML=EYE+(o.on?'':'<path d="M4 20 20 4"/>')+'</svg>';b.setAttribute('aria-label',(o.on?'Hide ':'Show ')+o.name);b.title=o.on?'Hide':'Show';li.append(n,b);return li}));$('objall').textContent=L.every(o=>o.on)?'Hide all':'Show all';if(at){const b=$('objlist').querySelector(`[data-o="${at}"]`);b&&b.focus()}};
+$('pull').onclick=()=>{const on=$('drawer').classList.toggle('open');$('pull').setAttribute('aria-expanded',on);$('objs').inert=!on;if(on)drawObjects()};
+$('objlist').onclick=e=>{const b=e.target.closest('button');if(b){ST().object(b.dataset.o,b.closest('li').className==='off');drawObjects()}};
+$('objall').onclick=()=>{const L=ST().objects(),on=!L.every(o=>o.on);L.forEach(o=>ST().object(o.name,on));drawObjects()};
+// ---- downloads
+const give=(blob,name)=>{const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000)};
+const character=async(b,tell)=>{const was=b.textContent;b.disabled=true;b.textContent='Preparing…';try{const name=who.toLowerCase()+'.glb';give(await ST().glb(await load(who)),name);tell&&tell('Saved '+name+' in your downloads.');b.textContent='Saved'}catch(e){console.error(e);b.textContent='Did not work';tell&&tell('The file could not be made. Check your connection and try again.')}setTimeout(()=>{b.textContent=was;b.disabled=false},1800)};
+$('export').onclick=e=>character(e.currentTarget);
 // ---- sculpt
-const fine=matchMedia('(pointer:fine)').matches,HOW={turn:fine?'Drag to turn the model. Shift and drag to move the view.':'Drag to turn the model. Two fingers move and zoom.',grab:'Drag a spot to move it.',push:'Rub to push the surface in.',pull:'Rub to pull the surface out.',smooth:'Rub to even out bumps.'},tell=t=>{$('saysculpt').textContent=t};
+const fine=matchMedia('(pointer:fine)').matches,CAM=fine?' Hold Ctrl and drag to turn the camera.':'',HOW={turn:fine?'Drag to turn the model. Shift and drag moves the view.':'Drag to turn the model. Two fingers move and zoom.',grab:'Drag a spot to move it.'+CAM,push:'Rub to push the surface in.'+CAM,pull:'Rub to pull the surface out.'+CAM,smooth:'Rub to even out bumps.'+CAM},tell=t=>{$('saysculpt').textContent=t};
 const sculptTool=t=>{SC().tool=t;SC().hide();pick($('stools'),$('stools').querySelector(`[data-t=${t}]`));tell(HOW[t]);ST().hands()};
 const drawSculpt=()=>{$('sundo').disabled=!SC().past.length;$('sredo').disabled=!SC().next.length;$('sreset').disabled=!ST().objects().some(o=>o.name===SC().obj&&o.touched)};
 const chooser=()=>{SC().again();$('solo').setAttribute('aria-pressed',false);$('choose').hidden=false;$('brush').hidden=true;
  $('sobj').replaceChildren(...ST().objects().map(o=>{const b=document.createElement('button');b.textContent=o.name+(o.touched?' •':'');b.dataset.o=o.name;return b}));tell('Pick an object below, or '+(fine?'click':'tap')+' it on the model.')};
-const begin=n=>{SC().choose(n);SC().focus();$('sname').textContent=n;$('choose').hidden=true;$('brush').hidden=false;sculptTool('grab');drawSculpt()};
+const begin=n=>{SC().choose(n);$('drawer').classList.contains('open')&&drawObjects();SC().focus();$('sname').textContent=n;$('choose').hidden=true;$('brush').hidden=false;sculptTool('grab');drawSculpt()};
 $('sculpt').onclick=()=>{panel('sculpt');SC().told=()=>{drawSculpt();remember()};SC().picked=begin;SC().blocked=n=>tell(n+' is in the way there. Turn the model, or use Show only this.');SC().open();$('spin').setAttribute('aria-pressed',false);chooser()};
 $('sobj').onclick=e=>{const b=e.target.closest('button');if(b)begin(b.dataset.o)};
 $('other').onclick=chooser;
 $('stools').onclick=e=>{const b=e.target.closest('button');if(b)sculptTool(b.dataset.t)};
 $('ssize').oninput=e=>{SC().size=e.target.value/100};$('spower').oninput=e=>{SC().power=e.target.value/100};
-$('mirror').onclick=e=>{const on=!SC().mirror;SC().mirror=on;e.currentTarget.setAttribute('aria-pressed',on)};
+for(const x of['X','Y'])$('mirror'+x.toLowerCase()).onclick=e=>{const on=!SC()['mirror'+x];SC()['mirror'+x]=on;e.currentTarget.setAttribute('aria-pressed',on);tell(on?(x==='X'?'Mirror X copies each stroke to the other side, left and right.':'Mirror Y copies each stroke above and below the middle of the object.'):HOW[SC().tool])};
 $('solo').onclick=e=>{const on=!SC().solo;SC().solo=on;e.currentTarget.setAttribute('aria-pressed',on);ST().refresh()};
 $('sundo').onclick=()=>SC().undo();$('sredo').onclick=()=>SC().redo();$('sreset').onclick=()=>{SC().reset();tell('Back to the original shape. Undo brings your sculpting back.')};
-$('sobjfile').onclick=()=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([ST().obj()],{type:'text/plain'}));a.href=u;a.download=(who+'-'+SC().obj).toLowerCase()+'.obj';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000);tell('Saved '+a.download+' in your downloads. Blender can import it.')};
+$('sobjfile').onclick=()=>{const n=(who+'-'+SC().obj).toLowerCase()+'.obj';give(new Blob([ST().obj()],{type:'text/plain'}),n);tell('Saved '+n+' in your downloads. Blender can import it.')};$('sglb').onclick=e=>character(e.currentTarget,tell);
 $('sdone').onclick=()=>{SC().close();panel(null);remember()};
 addEventListener('keydown',e=>{if(!document.body.classList.contains('sculpt')||$('brush').hidden||!(e.ctrlKey||e.metaKey)||e.key.toLowerCase()!=='z')return;e.preventDefault();e.shiftKey?SC().redo():SC().undo()});
 // what was chosen and sculpted on the last visit
-const recall=async()=>{const d=store(s=>JSON.parse(s.getItem(SKEY())||'null'));if(!d)return;const hair=d.front!=='Original'||d.back!=='Original'||Object.keys(d.sculpt||{}).some(k=>/^Hair\/(front|back):/.test(k));try{if(hair)await needHair()}catch(e){console.error(e)}try{ST().write(d)}catch(e){console.error(e)}};
+const recall=async()=>{$("drawer").classList.contains("open")&&drawObjects();const d=store(s=>JSON.parse(s.getItem(SKEY())||'null'));if(!d)return;const hair=d.front!=='Original'||d.back!=='Original'||Object.keys(d.sculpt||{}).some(k=>/^Hair\/(front|back):/.test(k));try{if(hair)await needHair()}catch(e){console.error(e)}try{ST().write(d)}catch(e){console.error(e)}};
 const go=()=>load('Mocha').then(b=>her.start(b)).then(()=>{got.Mocha=true;$('note').hidden=true;back();return recall()}).then(()=>{[...$('cast').children].forEach(b=>b.disabled=false);if(location.hash!=='#still')requestAnimationFrame(her.loop)});
 window.ready=(window.her?go():Promise.reject()).catch(e=>{$('note').textContent=location.protocol==='file:'?'The 3D model only loads from a web server. Open the published site, or see README.md to run it on this computer.':e&&e.missing?'The 3D model did not download. Check your connection and reload the page.':'This browser could not show the 3D model. It needs WebGL.';console.error(e)});
 }
