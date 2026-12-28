@@ -1,6 +1,6 @@
 # slopmodeler
 
-A 3D viewer for the Mocha character. It is a static site: plain HTML, CSS and JavaScript, with no build step.
+A 3D viewer for two characters, Mocha and Serie. It is a static site: plain HTML, CSS and JavaScript, with no build step.
 
 ## Publish on GitHub Pages
 
@@ -26,10 +26,12 @@ Then open http://localhost:8000. The Live Server extension for VS Code also work
 - `css/style.css`: the look of the page
 - `js/ui.js`: buttons, mark up mode, and loading the model
 - `js/viewer.js`: the 3D engine (three.js r170, bundled and minified), shading, and live hair and cloth physics
-- `models/mocha.glb`: the character and its animations. The physics settings in `js/viewer.js` belong to this model.
+- `models/mocha.glb`, `models/serie.glb`: the characters and their animations. Serie downloads the first time it is picked. The physics settings for both are in `js/viewer.js`.
 - `.nojekyll`: tells GitHub Pages to serve the files as they are
 
-In Mark up mode, Save downloads the marks as `mocha-marks.json`.
+In Mark up mode, Save downloads the marks as `mocha-marks.json` or `serie-marks.json`.
+
+After changing a file in `css/` or `js/`, raise the `?v=` number on its link in `index.html`, so browsers fetch the new file. For a model, raise the number in `MODELS` in `js/ui.js` too.
 
 ## Credits
 
