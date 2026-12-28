@@ -24,12 +24,12 @@ $('send').onclick=()=>save({at:new Date().toISOString(),note:$('note2').value.tr
 // Marks made on an earlier shape of the model cannot be shown on this one, but they can still be saved.
 $('sendold').onclick=()=>save({at:new Date().toISOString(),earlier:true,note:old.note||'',...old.marks},()=>{old=null;store(s=>s.removeItem(KEY+'-old'));$('oldies').hidden=true});
 // Each model downloads the first time it is shown. Addresses are relative, so the site also works from a repository subfolder on GitHub Pages.
-const MODELS={Mocha:'models/mocha.glb?v=4',Sasha:'models/sasha.glb?v=1',Serie:'models/serie.glb?v=5'},got={};
+const MODELS={Mocha:'models/mocha.glb?v=5',Sasha:'models/sasha.glb?v=2',Serie:'models/serie.glb?v=6',Lotus:'models/lotus.glb?v=1'},got={};
 const load=async n=>{try{const r=await fetch(MODELS[n]);if(!r.ok)throw new Error(MODELS[n]+': '+r.status);return await r.arrayBuffer()}catch(e){e.missing=true;throw e}};
 const notes={},wait=()=>new Promise(r=>setTimeout(r,40));
 const change=async n=>{if(n===who)return;const bs=[...$('cast').children];bs.forEach(b=>b.disabled=true);$('mark').disabled=$('sculpt').disabled=true;$('note').textContent='Loading the model…';$('note').hidden=false;await wait();
  let move=$('moves').querySelector('[aria-pressed=true]').dataset.m;if(move==='Sword'||move==='Stroll')move={Mocha:'Sword',Serie:'Stroll'}[n]||'Walk';
- try{const data=got[n]?null:await load(n);await her.show(n,()=>data,move);got[n]=true;notes[who]=$('note2').value;who=n;KEY=n.toLowerCase()+'-marks';old=null;$('note2').value=notes[n]||'';document.querySelector('h1').textContent=n;pick($('cast'),bs.find(b=>b.dataset.n===n));document.querySelectorAll('[data-for]').forEach(b=>{b.hidden=b.dataset.for!==n});pick($('moves'),$('moves').querySelector(`[data-m=${move}]`));if(move==='Sword'||move==='Stroll')her.view($('views').querySelector('[aria-pressed=true]').dataset.v);$('note').hidden=true;back();await recall()}
+ try{const data=got[n]?null:await load(n);await her.show(n,()=>data,move);got[n]=true;notes[who]=$('note2').value;const was=who;who=n;KEY=n.toLowerCase()+'-marks';old=null;$('note2').value=notes[n]||'';document.querySelector('h1').textContent=n;pick($('cast'),bs.find(b=>b.dataset.n===n));document.querySelectorAll('[data-for]').forEach(b=>{b.hidden=b.dataset.for!==n});$('style').hidden=n==='Lotus';pick($('moves'),$('moves').querySelector(`[data-m=${move}]`));if(move==='Sword'||move==='Stroll'||n==='Lotus'||was==='Lotus')her.view($('views').querySelector('[aria-pressed=true]').dataset.v);$('note').hidden=true;back();await recall()}
  catch(e){console.error(e);$('note').textContent=e.missing?'That model did not download. Check your connection and try again.':'That model could not be loaded.';$('mark').disabled=$('sculpt').disabled=false}
  bs.forEach(b=>b.disabled=false)};
 $('cast').onclick=e=>{const b=e.target.closest('button');if(b)change(b.dataset.n)};
@@ -37,7 +37,7 @@ const back=()=>{M().listen(fresh);$('mark').disabled=$('sculpt').disabled=false;
 // Style, Objects and Sculpt menus. `who`, `KEY`, `say`-style helpers and `pick` come from the page script above.
 const ST=()=>her.studio,SC=()=>her.studio.sculpt,SKEY=()=>who.toLowerCase()+'-studio';
 const KINDS=['front','back','face','brow','eye','iris','mouth'];
-let hairFile=null;const needHair=()=>hairFile=hairFile||fetch('models/hair.json?v=3').then(r=>{if(!r.ok)throw new Error('hair.json: '+r.status);return r.json()}).then(d=>ST().data(d)).catch(e=>{hairFile=null;throw e});
+let hairFile=null;const needHair=()=>hairFile=hairFile||fetch('models/hair.json?v=4').then(r=>{if(!r.ok)throw new Error('hair.json: '+r.status);return r.json()}).then(d=>ST().data(d)).catch(e=>{hairFile=null;throw e});
 const remember=()=>store(s=>{const d=ST().read(),plain=KINDS.every(k=>d[k]==='Original')&&!d.color&&!Object.keys(d.sculpt).length;plain?s.removeItem(SKEY()):s.setItem(SKEY(),JSON.stringify(d))});
 const panel=n=>{document.body.classList.remove('style','sculpt');if(n)document.body.classList.add(n)};
 // ---- face and hair: step through the types

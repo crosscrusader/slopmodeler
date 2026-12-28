@@ -1,5 +1,7 @@
 Characters by CeramicNoise, https://x.com/ceramicnoise/
 
+Base body of Mocha, Sasha and Serie: edge layout after base_mesh_guide.blend, supplied by Iz (Alice from Zenless Zone Zero, HoYoverse; the file names no author). The feet are new. Check rights before publishing or selling.
+
 
 Mocha
 
@@ -29,3 +31,31 @@ Built from edited geometry in the supplied reference models:
 Both files are labelled CC-BY-4.0 by the uploader. The characters come from Zenless Zone Zero (HoYoverse).
 Hair, clothes, headphones, bag and their textures are new, after the two supplied illustrations.
 Walk and stroll animation: moved over from 2B_Rip_v1_6_R.blend (clip 2b_sexy_walk_1_edit1, NieR:Automata), supplied by Iz. Check rights before publishing or selling.
+
+
+Lotus
+
+Modeled after drawings supplied by Iz. Face, hair, clothes, spiked ball, textures and walk are new.
+The body, hands and modeling tools start from anime-pilot by Andrew DiZenzo, https://github.com/andrewtdiz/anime-pilot, used under this license:
+
+MIT License
+
+Copyright (c) 2026 Andrew DiZenzo
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
